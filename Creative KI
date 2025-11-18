@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Täglicher Gedanke — Oskar Leo</title>
+  <style>
+    :root{--bg:#0f1722;--card:#0b1220;--accent:#60a5fa;--muted:#94a3b8;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#071022 0%,#081827 100%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:760px;background:linear-gradient(180deg,var(--card),#07111b);border-radius:12px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    h1{margin:0 0 8px;font-size:20px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+    input[type="email"]{flex:1;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+    button{background:var(--accent);color:#07233a;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .output{margin-top:12px;padding:18px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));min-height:120px;display:flex;flex-direction:column;justify-content:center}
+    .thought{font-size:18px;line-height:1.4;margin:0;color:#dff1ff}
+    .meta{margin-top:12px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+    .tiny{font-size:12px;color:var(--muted)}
+    footer{margin-top:14px;color:var(--muted);font-size:12px;text-align:center}
+    .success{color:#86efac}
+    .note{font-size:13px;color:#fca5a5}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>Täglicher Gedanke • Oskar Leo</h1>
+    <p class="lead">Kein Aufwand. Kein Login. Trage deine E‑Mail ein, klicke "Abonnieren" und erhalte jeden Tag einen kleinen, positiven Gedanken (hier lokal simuliert).</p>
+
+    <div class="controls">
+      <input id="email" type="email" placeholder="Deine E‑Mail (z. B. name@beispiel.de)" />
+      <button id="subscribe">Abonnieren</button>
+      <button id="get">Jetzt Gedanken holen</button>
+      <button id="demo" class="secondary">Demo zurücksetzen</button>
+    </div>
+
+    <div class="output" id="output" aria-live="polite">
+      <div class="thought" id="thought">Klicke auf „Jetzt Gedanken holen“ oder „Abonnieren“ — ganz ohne Installation.</div>
+      <div class="meta">
+        <span class="tiny" id="when">noch nichts generiert</span>
+        <span class="tiny" id="status"></span>
+      </div>
+    </div>
+
+    <footer>
+      Diese Datei läuft lokal in deinem Browser. Wenn du möchtest, mache ich daraus einen Link (GitHub Pages) — sag Bescheid!
+    </footer>
+  </div>
+
+  <script>
+    // Sehr einfache, lokale "AI"-Simulation: zufällige, freundliche Sätze.
+    const samples = [
+      "Kleine Schritte jeden Tag führen zu großen Veränderungen.",
+      "Atme tief ein — du hast mehr geschafft, als du denkst.",
+      "Ein Lächeln kostet nichts, bewirkt aber viel.",
+      "Heute ist ein guter Tag für eine kleine gute Tat.",
+      "Erfolg entsteht oft aus Ausdauer, nicht aus Schnelligkeit.",
+      "Pausen sind produktiv: sie machen deinen Kopf klarer.",
+      "Fehler zeigen dir nur, dass du es versucht hast — weiter so!",
+      "Teile eine Idee — oft ist ein kurzes Gespräch der Funke.",
+      "Sei freundlich zu dir selbst, so wie zu einem guten Freund.",
+      "Konzentration + Ruhe = bessere Ergebnisse als hektisches Arbeiten."
+    ];
+
+    const thoughtEl = document.getElementById('thought');
+    const whenEl = document.getElementById('when');
+    const statusEl = document.getElementById('status');
+    const emailEl = document.getElementById('email');
+    const subscribeBtn = document.getElementById('subscribe');
+    const getBtn = document.getElementById('get');
+    const demoBtn = document.getElementById('demo');
+
+    function pickThought() {
+      const idx = Math.floor(Math.random() * samples.length);
+      return samples[idx];
+    }
+
+    function timestamp() {
+      const d = new Date();
+      return d.toLocaleString();
+    }
+
+    getBtn.addEventListener('click', () => {
+      const t = pickThought();
+      thoughtEl.textContent = t;
+      whenEl.textContent = 'Generiert: ' + timestamp();
+      statusEl.textContent = '';
+    });
+
+    subscribeBtn.addEventListener('click', () => {
+      const email = (emailEl.value || '').trim();
+      if (!email || !email.includes('@')) {
+        statusEl.textContent = 'Bitte gültige E‑Mail eingeben';
+        statusEl.className = 'note';
+        return;
+      }
+
+      // Lokale "Abo"-Simulation: speichern im localStorage
+      localStorage.setItem('oskar_email', email);
+      localStorage.setItem('oskar_subscribed_at', new Date().toISOString());
+      statusEl.textContent = 'Abonniert ✓ (lokal gespeichert)';
+      statusEl.className = 'success';
+      thoughtEl.textContent = 'Danke! Du erhältst hier lokal jeden Tag einen Gedanken (nur in diesem Browser).';
+      whenEl.textContent = 'Abonniert: ' + new Date().toLocaleString();
+    });
+
+    demoBtn.addEventListener('click', () => {
+      localStorage.removeItem('oskar_email');
+      localStorage.removeItem('oskar_subscribed_at');
+      statusEl.textContent = 'Demo zurückgesetzt';
+      statusEl.className = '';
+      thoughtEl.textContent = 'Demo zurückgesetzt. Jetzt kannst du wieder testen.';
+      whenEl.textContent = 'noch nichts generiert';
+      emailEl.value = '';
+    });
+
+    // Beim Laden: wenn lokal gespeichert ist, anzeigen
+    window.addEventListener('load', () => {
+      const stored = localStorage.getItem('oskar_email');
+      const subAt = localStorage.getItem('oskar_subscribed_at');
+      if (stored) {
+        emailEl.value = stored;
+        statusEl.textContent = 'Abonniert (lokal)';
+        statusEl.className = 'success';
+        whenEl.textContent = 'Abonniert: ' + new Date(subAt).toLocaleString();
+        thoughtEl.textContent = 'Willkommen zurück! Klicke "Jetzt Gedanken holen" für den neuesten Gedanken.';
+      }
+    });
+  </script>
+</body>
+</html>
